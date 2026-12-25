@@ -80,6 +80,15 @@
   .t span { width: 32px; text-align: center; font-size: 4.75px; line-height: 7px; }
   .t b { display: block; font: 300 20px/23px 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
 
+  /* ---------- a full-width Wix strip: edge to edge, no white frame, seven games (nine on a huge screen) ---------- */
+  @media (min-width: 1260px) {
+    .block { padding: 0; border: 0; }
+    .gm { flex-basis: calc((100% - 12px) / 7); padding-left: 3px; padding-right: 3px; }
+    .duo { max-width: 200px; }                          /* a wide card keeps its logos close to the score */
+    .back { bottom: auto; top: 134px; }
+  }
+  @media (min-width: 2200px) { .gm { flex-basis: calc((100% - 16px) / 9); } }
+
   /* ---------- phone (a Wix phone frame is only 280px wide): the same card, larger; swiped by finger, with the games before and after peeking in ---------- */
   @media (max-width: 640px) {
     .block { padding: 8px; }
@@ -219,6 +228,7 @@ function tick() {
 
 /* ---------- drawing and moving ---------- */
 let GAMES = [], nextUp = -1, home = 0, aim = null, moved = false, drawn = "";
+let rest = -1;                                          // the game in the middle, or on its way there
 function draw() {
   nextUp = GAMES.findIndex(g => !over(g));
   const html = GAMES.map((g, i) => card(g, i === nextUp)).join("") || `<div class="msg">לוח המשחקים יתעדכן בקרוב</div>`;
@@ -240,13 +250,13 @@ function centre() {
 }
 const CALM = matchMedia("(prefers-reduced-motion: reduce)");
 function go(i, smooth = true) {
-  const c = cards()[i];
+  const c = cards()[i]; rest = i;
   if (c) strip.scrollBy({ left: offset(c), behavior: smooth && !CALM.matches ? "smooth" : "instant" });
   status();
 }
 function step(dir) {
   moved = true;
-  const by = innerWidth > 640 ? 3 : 1;
+  const by = Math.max(1, Math.round(strip.clientWidth / cards()[0].offsetWidth) - 2);      // two games stay on screen
   aim = Math.max(0, Math.min(GAMES.length - 1, (aim ?? centre()) + dir * by));
   go(aim);
 }
@@ -269,10 +279,19 @@ $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(1); } if (e.key === "ArrowRight") { e.preventDefault(); step(-1); } });
 let still;
-strip.addEventListener("scroll", () => { status(); clearTimeout(still); still = setTimeout(() => aim = null, 160); }, { passive: true });
-for (const t of ["touchmove", "wheel"]) strip.addEventListener(t, () => { moved = true; aim = null; }, { passive: true });
-let width = innerWidth;
-addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; draw(); go(moved ? centre() : home, false); } });
+strip.addEventListener("scroll", () => { status(); clearTimeout(still); still = setTimeout(() => { aim = null; if (!strip.style.scrollSnapType) rest = centre(); }, 160); }, { passive: true });
+strip.addEventListener("touchmove", () => { moved = true; aim = null; }, { passive: true });
+strip.addEventListener("wheel", e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { moved = true; aim = null; } }, { passive: true });
+let width = innerWidth, sizing;
+addEventListener("resize", () => {
+  if (innerWidth === width) return;
+  width = innerWidth;
+  const at = moved && rest >= 0 ? rest : -1;
+  const put = () => { strip.style.scrollSnapType = "none"; go(at >= 0 ? at : home, false); };     // the browser's own re-snap would drift
+  draw(); put();
+  clearTimeout(sizing);
+  sizing = setTimeout(() => { put(); rest = centre(); requestAnimationFrame(() => strip.style.scrollSnapType = ""); }, 150);
+});
 
 /* ---------- data ---------- */
 const letters = t => t.replace(/[^א-ת]/g, "");
