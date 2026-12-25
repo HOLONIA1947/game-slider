@@ -13,22 +13,21 @@
   /* the page fills its frame exactly; only the strip moves, sideways */
   html, body { height: 100%; overflow: hidden; background: transparent; }
   body { font-family: 'Heebo', sans-serif; color: #fff; }
-  .block { height: 100%; padding: 16px; background: #fff; border: 1px solid #e4dfe8; }
-  .in { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column;
-        background: radial-gradient(ellipse 60% 90% at 50% 60%, #43205c 0%, #24103a 55%, #130620 100%); }
+  .block { height: 100%; padding: 17px; background: #fff; }
+  .in { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
 
   /* ---------- a narrow strip with a small arrow on each side of the games ---------- */
   .step { position: absolute; z-index: 1; top: 9px; width: 24px; height: 114px; display: flex; align-items: center; justify-content: center;
-          padding: 0; border: 0; background: rgba(255,255,255,.06); cursor: pointer; transition: background .2s; }
+          padding: 0; border: 0; background: rgba(88,20,104,.07); cursor: pointer; transition: background .2s; }
   #prev { right: 0; } #next { left: 0; }
-  .ball { position: relative; width: 17px; height: 17px; border-radius: 50%; background: rgba(255,255,255,.12); transition: background .2s; }
-  .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #cdbfdb; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-  @media (hover: hover) { .step:hover { background: rgba(255,255,255,.12); } .step:hover .ball { background: rgba(255,255,255,.24); } }
-  .step:focus-visible, .back:focus-visible, .pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .ball { position: relative; width: 17px; height: 17px; border-radius: 50%; background: rgba(88,20,104,.13); transition: background .2s; }
+  .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #7d5594; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .step:hover { background: rgba(88,20,104,.13); } .step:hover .ball { background: rgba(88,20,104,.22); } }
+  .step:focus-visible, .back:focus-visible, .pill:focus-visible { outline: 2px solid #581468; outline-offset: 2px; }
   .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
   /* takes the countdown's place while the next game is out of view; its arrow points to where that game is */
   .back { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 4px 14px 5px; cursor: pointer;
-          font: 500 12.5px/17px 'Heebo', sans-serif; color: #f2e600; background: none; border: 1px solid rgba(242,230,0,.5); }
+          font: 500 12.5px/17px 'Heebo', sans-serif; color: #581468; background: #fff; border: 1px solid rgba(88,20,104,.45); }
   .back[hidden] { display: none; }
   .back svg { width: 13px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .back.right { flex-direction: row-reverse; } .back.right svg { transform: scaleX(-1); }
@@ -65,7 +64,7 @@
           font-size: 11px; line-height: 12px; font-weight: 500; text-decoration: none; white-space: nowrap; }
   a.pill::after { content: ""; position: absolute; inset: -8px; }
   .tix { background: #f2e600; color: #3a0b4d; } .home .tix, .cup .tix { background: #6b1f87; color: #fff; }
-  .msg { margin: auto; font-size: 15px; }
+  .msg { margin: auto; font-size: 15px; color: #581468; }
 
   /* ---------- the next game ---------- */
   /* see-through strip along its top edge, with a hairline of the card showing all around it */
@@ -82,7 +81,7 @@
 
   /* ---------- a full-width Wix strip: edge to edge, no white frame, seven games (nine on a huge screen) ---------- */
   @media (min-width: 1260px) {
-    .block { padding: 0; border: 0; }
+    .block { padding: 0; }
     .gm { flex-basis: calc((100% - 12px) / 7); padding-left: 3px; padding-right: 3px; }
     .duo { max-width: 200px; }                          /* a wide card keeps its logos close to the score */
     .back { bottom: auto; top: 134px; }
@@ -91,7 +90,7 @@
 
   /* ---------- phone (a Wix phone frame is only 280px wide): the same card, larger; swiped by finger, with the games before and after peeking in ---------- */
   @media (max-width: 640px) {
-    .block { padding: 8px; }
+    .block { padding: 9px; }
     .step { display: none; }
     .strip { margin: 0; padding-top: 8px; gap: 4px; }
     .strip::before, .strip::after { content: ""; flex: 0 0 26px; }                 /* lets the first and last game reach the middle */
