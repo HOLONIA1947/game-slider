@@ -11,23 +11,26 @@
 <style>
   * { box-sizing: border-box; margin: 0; }
   /* the page fills its frame exactly; only the strip moves, sideways */
+  /* --u is the size of one design pixel of a card (drawn 202 wide, 158 high): it grows with the card's width,
+     but never more than the frame's height allows, so the countdown is never cut. A higher Wix frame = larger content */
+  :root { --u: min((100vw - 94px) / 1010, (100vh - 48px) / 208); }
   html, body { height: 100%; overflow: hidden; background: transparent; }
   body { font-family: 'Heebo', sans-serif; color: #fff; }
   .block { height: 100%; padding: 17px; background: #fff; }
   .in { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
 
   /* ---------- a narrow strip with a small arrow on each side of the games ---------- */
-  .step { position: absolute; z-index: 1; top: 9px; width: 24px; height: 114px; display: flex; align-items: center; justify-content: center;
+  .step { position: absolute; z-index: 1; top: 9px; width: 24px; height: calc(158 * var(--u)); display: flex; align-items: center; justify-content: center;
           padding: 0; border: 0; background: rgba(88,20,104,.07); cursor: pointer; transition: background .2s; }
   #prev { right: 0; } #next { left: 0; }
-  .ball { position: relative; width: 17px; height: 17px; border-radius: 50%; background: rgba(88,20,104,.13); transition: background .2s; }
+  .ball { position: relative; width: 18px; height: 18px; border-radius: 50%; background: rgba(88,20,104,.13); transition: background .2s; }
   .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #7d5594; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) { .step:hover { background: rgba(88,20,104,.13); } .step:hover .ball { background: rgba(88,20,104,.22); } }
   .step:focus-visible, .back:focus-visible, .pill:focus-visible { outline: 2px solid #581468; outline-offset: 2px; }
   .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
   /* takes the countdown's place while the next game is out of view; its arrow points to where that game is */
-  .back { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 4px 14px 5px; cursor: pointer;
-          font: 500 12.5px/17px 'Heebo', sans-serif; color: #581468; background: #fff; border: 1px solid rgba(88,20,104,.45); }
+  .back { position: absolute; left: 50%; top: calc(11px + calc(168 * var(--u))); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); cursor: pointer;
+          font: 500 calc(13 * var(--u))/calc(18 * var(--u)) 'Heebo', sans-serif; color: #581468; background: #fff; border: 1px solid rgba(88,20,104,.45); }
   .back[hidden] { display: none; }
   .back svg { width: 13px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .back.right { flex-direction: row-reverse; } .back.right svg { transform: scaleX(-1); }
@@ -36,20 +39,20 @@
   .strip { position: relative; flex: 1; min-height: 0; margin: 0 26px; padding: 9px 0 0; display: flex; align-items: flex-start; gap: 2px; overflow-x: auto; overflow-y: hidden;
            scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .strip::-webkit-scrollbar { display: none; }
-  .gm { --ink: #fff; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: 114px; padding: 8px 6px 9px;
+  .gm { --ink: #fff; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: calc(158 * var(--u)); padding: calc(14 * var(--u)) 3px calc(11 * var(--u));
         scroll-snap-align: center; color: var(--ink); text-align: center; display: flex; flex-direction: column; align-items: center; }
   .away { background: linear-gradient(160deg, #8a35bd, #52217f); }
   .home { background: linear-gradient(160deg, #f0e02a, #dcb921); --ink: #581468; --soft: rgba(88,20,104,.14); }
   .bcl  { background: linear-gradient(160deg, #2f9da0, #056673); }
   .cup  { background: linear-gradient(160deg, #fff, #e4dcec); --ink: #581468; --soft: rgba(88,20,104,.12); }
   /* league, date and hour are one tight centred stack between the two logos */
-  .duo { width: 100%; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr); align-items: start; }
+  .duo { width: 100%; max-width: calc(210 * var(--u)); flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) calc(92 * var(--u)) minmax(0, 1fr); align-items: start; }
   .core { white-space: nowrap; }
-  .trip { display: block; width: auto; height: 17px; margin: 0 auto 2px; fill: currentColor; }
-  .lg { font-size: 7.5px; line-height: 10px; }
-  .dt { font-size: 8.5px; line-height: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .res { display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 20px/25px 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
-  .res.tbd { font: 500 10.5px/25px 'Heebo', sans-serif; }
+  .trip { display: block; width: auto; height: calc(22 * var(--u)); margin: 0 auto calc(4 * var(--u)); fill: currentColor; }
+  .lg { font-size: calc(11 * var(--u)); line-height: calc(14 * var(--u)); }
+  .dt { font-size: calc(12.5 * var(--u)); line-height: calc(16 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .res { display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--u)); font: 500 calc(24 * var(--u))/calc(33 * var(--u)) 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+  .res.tbd { font: 500 calc(14 * var(--u))/calc(33 * var(--u)) 'Heebo', sans-serif; }
   .lose { opacity: .68; font-weight: 400; }
   /* the winner's arrow: outside the number, pointing at the winning team, so the score itself stays centred */
   .won { position: relative; }
@@ -57,57 +60,50 @@
   .won:first-child::before { left: calc(100% + 2px); border-left: 5px solid currentColor; }
   .won:last-child::before { right: calc(100% + 2px); border-right: 5px solid currentColor; }
   .side { min-width: 0; display: flex; flex-direction: column; align-items: center; }
-  .side img, .side .nologo { width: 40px; height: 40px; margin-top: 9px; object-fit: contain; }
+  .side img, .side .nologo { width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin-top: calc(10 * var(--u)); object-fit: contain; }
   .side .big { transform: scale(1.17); }               /* logo file with a wide empty margin */
-  .nm { font-size: 5.5px; line-height: 6.5px; margin-top: 3px; font-weight: 500; white-space: nowrap; }     /* two lines: הפועל / חולון */
-  .pill { position: relative; flex: none; min-width: 92px; padding: 4px 10px 5px; background: var(--soft); color: inherit;
-          font-size: 11px; line-height: 12px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .nm { font-size: calc(11 * var(--u)); line-height: calc(12.5 * var(--u)); margin-top: calc(5 * var(--u)); font-weight: 500; white-space: nowrap; }     /* two lines: הפועל / חולון */
+  .pill { position: relative; flex: none; min-width: calc(124 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u)); background: var(--soft); color: inherit;
+          font-size: calc(13.5 * var(--u)); line-height: calc(15 * var(--u)); font-weight: 500; text-decoration: none; white-space: nowrap; }
   a.pill::after { content: ""; position: absolute; inset: -8px; }
   .tix { background: #f2e600; color: #3a0b4d; } .home .tix, .cup .tix { background: #6b1f87; color: #fff; }
   .msg { margin: auto; font-size: 15px; color: #581468; }
 
   /* ---------- the next game ---------- */
   /* see-through strip along its top edge, with a hairline of the card showing all around it */
-  .ribbon { position: absolute; inset: 2px 2px auto; height: 10px; direction: ltr; white-space: nowrap; background: var(--soft);
-            font: 600 7px/10px 'Heebo', sans-serif; letter-spacing: 3.5px; word-spacing: 2px; text-indent: 3.5px; }
+  .ribbon { position: absolute; inset: 2px 2px auto; height: calc(13 * var(--u)); direction: ltr; white-space: nowrap; background: var(--soft);
+            font: 600 calc(9 * var(--u))/calc(13 * var(--u)) 'Heebo', sans-serif; letter-spacing: calc(4 * var(--u)); word-spacing: calc(2 * var(--u)); text-indent: calc(4 * var(--u)); }
   .next.bcl .trip { transform: scale(.7); transform-origin: 50% 88%; }      /* keeps the plane clear of the strip */
   /* a countdown right under the card, as wide as the card and in its colour */
-  .count { position: absolute; top: calc(100% + 2px); left: 0; right: 0; height: 40px; display: flex; align-items: center; justify-content: center;
+  .count { position: absolute; top: calc(100% + 2px); left: 0; right: 0; height: calc(50 * var(--u)); display: flex; align-items: center; justify-content: center;
            background: inherit; color: inherit; }
-  .cap { font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .t { display: flex; gap: 6px; }
-  .t span { width: 32px; text-align: center; font-size: 4.75px; line-height: 7px; }
-  .t b { display: block; font: 300 20px/23px 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+  .cap { font-size: calc(17 * var(--u)); font-weight: 600; white-space: nowrap; }
+  .t { display: flex; gap: calc(4 * var(--u)); }
+  .t span { width: calc(42 * var(--u)); text-align: center; font-size: calc(10 * var(--u)); line-height: calc(12 * var(--u)); }
+  .t b { display: block; font: 300 calc(24 * var(--u))/calc(27 * var(--u)) 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
 
   /* ---------- a full-width Wix strip: edge to edge, no white frame, seven games (nine on a huge screen) ---------- */
   @media (min-width: 1260px) {
+    :root { --u: min((100vw - 64px) / 1414, (100vh - 14px) / 208); }
     .block { padding: 0; }
-    .gm { flex-basis: calc((100% - 12px) / 7); padding-left: 3px; padding-right: 3px; }
-    .duo { max-width: 200px; }                          /* a wide card keeps its logos close to the score */
-    .back { bottom: auto; top: 134px; }
+    .gm { flex-basis: calc((100% - 12px) / 7); }
   }
-  @media (min-width: 2200px) { .gm { flex-basis: calc((100% - 16px) / 9); } }
+  @media (min-width: 2200px) {
+    :root { --u: min((100vw - 68px) / 1818, (100vh - 14px) / 208); }
+    .gm { flex-basis: calc((100% - 16px) / 9); }
+  }
 
   /* ---------- phone (a Wix phone frame is only 280px wide): the same card, larger; swiped by finger, with the games before and after peeking in ---------- */
   @media (max-width: 640px) {
+    :root { --u: 1px; }
     .block { padding: 9px; }
     .step { display: none; }
     .strip { margin: 0; padding-top: 8px; gap: 4px; }
     .strip::before, .strip::after { content: ""; flex: 0 0 26px; }                 /* lets the first and last game reach the middle */
     .gm { flex-basis: calc(100% - 60px); min-width: 0; height: 166px; padding: 17px 4px 12px; opacity: .5; transition: opacity .2s; }
     .gm.on { opacity: 1; }
-    .duo { max-width: 260px; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); }
-    .trip { height: 22px; margin-bottom: 4px; }
-    .lg { font-size: 11px; line-height: 14px; }
-    .dt { font-size: 12.5px; line-height: 16px; }
-    .res { font-size: 24px; line-height: 33px; } .res.tbd { font-size: 14px; line-height: 33px; }
-    .side img, .side .nologo { width: 46px; height: 46px; margin-top: 10px; }
-    .nm { font-size: 11px; line-height: 12.5px; margin-top: 5px; }
-    .pill { min-width: 124px; padding: 6px 12px 7px; font-size: 13.5px; line-height: 15px; }
-    .ribbon { height: 13px; font-size: 9px; line-height: 13px; letter-spacing: 4px; text-indent: 4px; }
-    .count { height: 50px; } .cap { font-size: 17px; }
-    .t { gap: 4px; } .t span { width: 42px; font-size: 10px; line-height: 12px; } .t b { font-size: 24px; line-height: 27px; }
-    .back { bottom: 15px; padding: 7px 18px 8px; font-size: 14px; line-height: 19px; }
+    .duo { max-width: 260px; }
+    .back { top: auto; bottom: 15px; padding: 7px 18px 8px; font-size: 14px; line-height: 19px; }
   }
 </style>
 </head>
