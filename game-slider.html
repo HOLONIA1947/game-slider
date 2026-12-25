@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הפועל חולון – סליידר משחקים</title>
+<!-- WIX GAME SLIDER. Games come live from the calendar's games.json, ticket links from the next-game banner.
+     Testing: ?now=2027-01-09T20:00 pretends it is that moment in Israel. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  /* the page fills its frame exactly; only the strip moves, sideways */
+  html, body { height: 100%; overflow: hidden; background: transparent; }
+  body { font-family: 'Heebo', sans-serif; color: #fff; }
+  .block { height: 100%; padding: 16px; background: #fff; border: 1px solid #e4dfe8; }
+  .in { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column;
+        background: radial-gradient(ellipse 60% 90% at 50% 60%, #43205c 0%, #24103a 55%, #130620 100%); }
+
+  /* ---------- a narrow strip with a small arrow on each side of the games ---------- */
+  .step { position: absolute; z-index: 1; top: 9px; width: 24px; height: 114px; display: flex; align-items: center; justify-content: center;
+          padding: 0; border: 0; background: rgba(255,255,255,.06); cursor: pointer; transition: background .2s; }
+  #prev { right: 0; } #next { left: 0; }
+  .ball { position: relative; width: 17px; height: 17px; border-radius: 50%; background: rgba(255,255,255,.12); transition: background .2s; }
+  .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #cdbfdb; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .step:hover { background: rgba(255,255,255,.12); } .step:hover .ball { background: rgba(255,255,255,.24); } }
+  .step:focus-visible, .back:focus-visible, .pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
+  /* takes the countdown's place while the next game is out of view; its arrow points to where that game is */
+  .back { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 4px 14px 5px; cursor: pointer;
+          font: 500 12.5px/17px 'Heebo', sans-serif; color: #f2e600; background: none; border: 1px solid rgba(242,230,0,.5); }
+  .back[hidden] { display: none; }
+  .back svg { width: 13px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back.right { flex-direction: row-reverse; } .back.right svg { transform: scaleX(-1); }
+
+  /* ---------- the games: equal cards, square corners, aligned to the top ---------- */
+  .strip { position: relative; flex: 1; min-height: 0; margin: 0 26px; padding: 9px 0 0; display: flex; align-items: flex-start; gap: 2px; overflow-x: auto; overflow-y: hidden;
+           scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .strip::-webkit-scrollbar { display: none; }
+  .gm { --ink: #fff; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: 114px; padding: 8px 6px 9px;
+        scroll-snap-align: center; color: var(--ink); text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .away { background: linear-gradient(160deg, #8a35bd, #52217f); }
+  .home { background: linear-gradient(160deg, #f0e02a, #dcb921); --ink: #581468; --soft: rgba(88,20,104,.14); }
+  .bcl  { background: linear-gradient(160deg, #2f9da0, #056673); }
+  .cup  { background: linear-gradient(160deg, #fff, #e4dcec); --ink: #581468; --soft: rgba(88,20,104,.12); }
+  /* league, date and hour are one tight centred stack between the two logos */
+  .duo { width: 100%; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr); align-items: start; }
+  .core { white-space: nowrap; }
+  .trip { display: block; width: auto; height: 17px; margin: 0 auto 2px; fill: currentColor; }
+  .lg { font-size: 7.5px; line-height: 10px; }
+  .dt { font-size: 8.5px; line-height: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .res { display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 20px/25px 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+  .res.tbd { font: 500 10.5px/25px 'Heebo', sans-serif; }
+  .lose { opacity: .68; font-weight: 400; }
+  /* the winner's arrow: outside the number, pointing at the winning team, so the score itself stays centred */
+  .won { position: relative; }
+  .won::before { content: ""; position: absolute; top: 50%; margin-top: -4px; border: solid transparent; border-width: 4px 0; }
+  .won:first-child::before { left: calc(100% + 2px); border-left: 5px solid currentColor; }
+  .won:last-child::before { right: calc(100% + 2px); border-right: 5px solid currentColor; }
+  .side { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .side img, .side .nologo { width: 40px; height: 40px; margin-top: 9px; object-fit: contain; }
+  .side .big { transform: scale(1.17); }               /* logo file with a wide empty margin */
+  .nm { font-size: 5.5px; line-height: 6.5px; margin-top: 3px; font-weight: 500; white-space: nowrap; }     /* two lines: הפועל / חולון */
+  .pill { position: relative; flex: none; min-width: 92px; padding: 4px 10px 5px; background: var(--soft); color: inherit;
+          font-size: 11px; line-height: 12px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  a.pill::after { content: ""; position: absolute; inset: -8px; }
+  .tix { background: #f2e600; color: #3a0b4d; } .home .tix, .cup .tix { background: #6b1f87; color: #fff; }
+  .msg { margin: auto; font-size: 15px; }
+
+  /* ---------- the next game ---------- */
+  /* see-through strip along its top edge, with a hairline of the card showing all around it */
+  .ribbon { position: absolute; inset: 2px 2px auto; height: 10px; direction: ltr; white-space: nowrap; background: var(--soft);
+            font: 600 7px/10px 'Heebo', sans-serif; letter-spacing: 3.5px; word-spacing: 2px; text-indent: 3.5px; }
+  .next.bcl .trip { transform: scale(.7); transform-origin: 50% 88%; }      /* keeps the plane clear of the strip */
+  /* a countdown right under the card, as wide as the card and in its colour */
+  .count { position: absolute; top: calc(100% + 2px); left: 0; right: 0; height: 40px; display: flex; align-items: center; justify-content: center;
+           background: inherit; color: inherit; }
+  .cap { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .t { display: flex; gap: 6px; }
+  .t span { width: 32px; text-align: center; font-size: 4.75px; line-height: 7px; }
+  .t b { display: block; font: 300 20px/23px 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ---------- phone (a Wix phone frame is only 280px wide): the same card, larger; swiped by finger, with the games before and after peeking in ---------- */
+  @media (max-width: 640px) {
+    .block { padding: 8px; }
+    .step { display: none; }
+    .strip { margin: 0; padding-top: 8px; gap: 4px; }
+    .strip::before, .strip::after { content: ""; flex: 0 0 26px; }                 /* lets the first and last game reach the middle */
+    .gm { flex-basis: calc(100% - 60px); min-width: 0; height: 166px; padding: 17px 4px 12px; opacity: .5; transition: opacity .2s; }
+    .gm.on { opacity: 1; }
+    .duo { max-width: 260px; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); }
+    .trip { height: 22px; margin-bottom: 4px; }
+    .lg { font-size: 11px; line-height: 14px; }
+    .dt { font-size: 12.5px; line-height: 16px; }
+    .res { font-size: 24px; line-height: 33px; } .res.tbd { font-size: 14px; line-height: 33px; }
+    .side img, .side .nologo { width: 46px; height: 46px; margin-top: 10px; }
+    .nm { font-size: 11px; line-height: 12.5px; margin-top: 5px; }
+    .pill { min-width: 124px; padding: 6px 12px 7px; font-size: 13.5px; line-height: 15px; }
+    .ribbon { height: 13px; font-size: 9px; line-height: 13px; letter-spacing: 4px; text-indent: 4px; }
+    .count { height: 50px; } .cap { font-size: 17px; }
+    .t { gap: 4px; } .t span { width: 42px; font-size: 10px; line-height: 12px; } .t b { font-size: 24px; line-height: 27px; }
+    .back { bottom: 15px; padding: 7px 18px 8px; font-size: 14px; line-height: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="block"><div class="in">
+  <button class="step" id="prev" type="button" aria-label="למשחקים קודמים"><span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 13l7 7-7 7"/><path d="M12 20h11"/></svg></span></button>
+  <button class="step" id="next" type="button" aria-label="למשחקים הבאים"><span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M23 13l-7 7 7 7"/><path d="M28 20H17"/></svg></span></button>
+  <div class="strip" id="strip"></div>
+  <button class="back" id="back" type="button" hidden>למשחק הבא<svg viewBox="0 0 13 9" aria-hidden="true"><path d="M12.2 4.5H1M4.4 1 .9 4.5 4.4 8"/></svg></button>
+</div></div>
+
+<script>
+const GAMES_URL  = "https://holonia1947.github.io/game-diary/games.json";
+const BANNER_URL = "https://holonia1947.github.io/next-game/next-game-strip.html";
+const W = "https://static.wixstatic.com/media/";
+const TEAMS = {
+  "maccabi-tel-aviv":  ["מכבי ת״א",        "ff046b_7fdd4b05e4c04d90927317fa491960db~mv2.png"],
+  "hapoel-tel-aviv":   ["הפועל ת״א",       "ff046b_ba2a3183f464493cab46d3be94dd9db8~mv2.png"],
+  "hapoel-jerusalem":  ["הפועל י-ם",       "ff046b_b5bd2e7e59a840e69bb733a5ec5f4279~mv2.png"],
+  "hapoel-beer-sheva": ["הפועל ב״ש",       "ff046b_abbdabb66d5c466eb739e665b8b0fcd3~mv2.png"],
+  "maccabi-ramat-gan": ["מכבי ר״ג",        "ff046b_e027580009d2480384196d9224f87afd~mv2.png"],
+  "ness-ziona":        ["עירוני נס ציונה", "ff046b_4445de6618e54304adf168671bd018f8~mv2.png"],
+  "kiryat-ata":        ["עירוני קרית אתא", "ff046b_226817052f5c4672909ceb3994864cfd~mv2.png"],
+  "hapoel-eilat":      ["הפועל אילת",      "ff046b_ac5cf5afb1c9441aab3dd6d1fba7d075~mv2.png"],
+  "rishon-lezion":     ["מכבי ראשל״צ",     "ff046b_fd5d886179c6412b80509e620e09efe6~mv2.png"],
+  "galil-elyon":       ["גליל עליון",      "ff046b_8c45c81a81234355ad1519fd05a4c8cf~mv2.png"],
+  "hapoel-haemek":     ["הפועל העמק",      "ff046b_244ba790004d421aa64348ff062c26fb~mv2.png"],
+  "maccabi-ashdod":    ["מכבי אשדוד",      "ff046b_6e2b84f74cdf41a094d30f07ef5ff4be~mv2.png"],
+  "bnei-herzliya":     ["בני הרצליה",      "ff046b_4d8ce263301940a0b678986989b7e04d~mv2.png"],
+  "elitzur-netanya":   ["אליצור נתניה",    "ff046b_1a2996e6f547496b93ac6dfdbe211f5d~mv2.png"],
+  "cholet":            ["שולה",            "ff046b_45867eb142864a8ebd345c7e6b7d41a0~mv2.png", "צרפת"],
+  "spartak-subotica":  ["ס.סובוטיצה",      "ff046b_c57b714bf5644b6e8fe9de5130850377~mv2.png", "סרביה"],
+  "rasta-vechta":      ["רסטה ואכטה",      "ff046b_89bd1af650154e8892fda6262bfec41c~mv2.png", "גרמניה"],
+  "reggio-emilia":     ["רג׳יו אמיליה",    "ff046b_15b3f8dde82a4d45977d915c9f10e115~mv2.png", "איטליה"],
+  "juventus-utena":    ["יובנטוס אוטנה",   "ff046b_abd72b252eed4be9b40c7713e4b3db43~mv2.png", "ליטא"],
+};
+const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"];
+const BANNER_NAMES = {                          // team names as the banner writes them
+  "maccabi-tel-aviv": "מכבי תל אביב", "hapoel-tel-aviv": "הפועל תל אביב", "hapoel-jerusalem": "הפועל ירושלים",
+  "hapoel-beer-sheva": "הפועל באר שבע", "maccabi-ramat-gan": "מכבי רמת גן", "ness-ziona": "עירוני נס ציונה",
+  "kiryat-ata": "עירוני קריית אתא", "hapoel-eilat": "הפועל אילת", "rishon-lezion": "מכבי ראשון לציון",
+  "galil-elyon": "הפועל גליל עליון", "hapoel-haemek": "הפועל העמק", "maccabi-ashdod": "מכבי אשדוד",
+  "bnei-herzliya": "בני הרצליה", "elitzur-netanya": "אליצור נתניה", "cholet": "שולה",
+  "spartak-subotica": "ספארטק סובוטיצה", "rasta-vechta": "ראסטה וכטה",
+  "reggio-emilia": "רגיו אמיליה", "juventus-utena": "יובנטוס אוטנה",
+};
+const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+const isPhone = () => innerWidth <= 640;
+const $ = id => document.getElementById(id), strip = $("strip");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- time: everything is compared on the Israeli wall clock ---------- */
+const FAKE = new URLSearchParams(location.search).get("now");
+function now() {
+  const [Y, M, D, h, m, s = 0] = (FAKE || new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jerusalem" })).match(/\d+/g).map(Number);
+  return Date.UTC(Y, M - 1, D, h || 0, m || 0, s);
+}
+const MIN = 60000, DAY = 864e5;
+const tip = g => { const [h, m] = g.time ? g.time.split(":").map(Number) : [24, 0]; return g.date + (h * 60 + m) * MIN; };
+const started = g => now() >= tip(g);
+const over = g => !!g.score || now() >= tip(g) + (g.time ? 150 * MIN : 0);     // same rule as the calendar
+
+/* ---------- cards ---------- */
+const atHome = g => g.kind === "home" || !!g.home;
+const rival = g => TEAMS[g.team] || [g.team, ""];
+const link = (cls, url, text) => `<a class="pill ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
+function action(g) {
+  if (g.score) return g.recap ? link("", g.recap, "לסיכום המשחק") : "";
+  if (started(g)) return `<span class="pill">${over(g) ? "התוצאה תתעדכן" : "המשחק התחיל"}</span>`;
+  if (g.tickets) return link("tix", g.tickets, "לכרטיסים");
+  if (g.kind === "bcl") return g.country ? `<span class="pill">ב${esc(g.country)}</span>` : "";
+  return `<span class="pill">בקרוב</span>`;
+}
+function daysLeft(g) {
+  if (started(g)) return "";
+  const n = Math.round((g.date - Math.floor(now() / DAY) * DAY) / DAY);
+  return n <= 0 ? "היום" : n === 1 ? "מחר" : n === 2 ? "בעוד יומיים" : `בעוד ${n} ימים`;
+}
+
+/* a card: score or hour between the logos, every card the same size; the next game carries the countdown */
+// first word above, the rest below; a one-word name stays on one line
+const twoLines = t => esc(t === TEAMS["spartak-subotica"] ? BANNER_NAMES["spartak-subotica"] : t[0]).replace(" ", "<br>");
+// how the team gets there: abroad (every Champions League game, Holon hosts those in Bulgaria) = plane, home = arena, away = bus
+const ICONS = {
+  plane: ["משחק בחו״ל", "M2.5 19h19v2h-19zM22.07 9.64c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z", "0 0 24 24", "matrix(-1 0 0 1 24 0)"],
+  bus: ["משחק חוץ", "M3.8 4.6H42.6c2 0 3.2 1 3.5 3l1.2 6.4v3.5H43a3 3 0 0 0-6 0a3 3 0 0 0-6 0H12a3 3 0 0 0-6 0H1.5V7.6c0-2 .8-3 2.3-3zM4 7h6v4.6h-6zM11 7h6v4.6h-6zM18 7h6v4.6h-6zM25 7h6v4.6h-6zM32 7h6v4.6h-6zM39 7h3.2c1.1 0 1.6.5 1.8 1.5l1 5h-3.2L39 11.6zM6.8 17.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM31.8 17.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM37.8 17.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM0 20.3h48v1H0z", "0 -20.7 48 48", "matrix(-1 0 0 1 48 0)"],      // a coach from the side, small, mirrored to face left
+  arena: ["משחק בית", "M510 228C495 225 500 200 530 190C760 125 1050 100 1340 96C1350 86 1360 86 1367 85C1367 50 1415 30 1472 30S1578 52 1578 85C1595 86 1608 90 1612 97C1790 105 1888 135 1888 178C1888 210 1850 232 1790 241C1815 232 1830 215 1830 193C1830 146 1680 118 1450 118C1130 118 800 160 510 228zM556 262C800 205 1130 180 1430 180C1680 180 1775 200 1790 243L1942 293V545L1565 622L78 548V430L410 410V530H482V362L120 380L118 327L556 287zM1000 301L1265 290V391L1000 396zM1000 465L1265 465V542L1000 540zM1335 287L1590 275V385L1335 390zM1335 465L1590 465V545L1335 543zM1660 280L1880 330V410L1660 385zM1660 465L1880 475V515L1660 543zM590 460L920 460V537L590 533z", "60 -606 1900 1404"],      // Toto arena, Holon
+};
+function trip(g) {
+  const [name, path, box = "0 0 24 24", turn = ""] = ICONS[g.kind === "bcl" ? "plane" : atHome(g) ? "arena" : "bus"];
+  return g.kind === "cup" && g.home === undefined ? "" : `<svg class="trip" viewBox="${box}" role="img" aria-label="${name}"><path fill-rule="evenodd"${turn && ` transform="${turn}"`} d="${path}"/></svg>`;
+}
+function card(g, isNext) {
+  const d = new Date(g.date), [h, v] = g.score || [], [host, guest] = atHome(g) ? [HOLON, rival(g)] : [rival(g), HOLON];
+  const side = t => `<div class="side">${t[1] ? `<img${t === TEAMS["hapoel-tel-aviv"] ? ' class="big"' : ""} src="${W + t[1]}" alt="">` : `<span class="nologo"></span>`}<span class="nm">${twoLines(t)}</span></div>`;
+  const mid = g.score ? `<div class="res"><span class="${h < v ? "lose" : "won"}">${h}</span>-<span class="${v < h ? "lose" : "won"}">${v}</span></div>`
+    : g.tentative || !g.time ? `<div class="res tbd">(לא סופי)</div>` : `<div class="res">${g.time}</div>`;
+  const league = (g.kind === "bcl" ? "ליגת האלופות" : g.kind === "cup" ? "גביע" : "ליגת ווינר") +
+    (g.kind === "cup" && g.home === undefined ? "" : atHome(g) ? " · בית" : " · חוץ");
+  return `<article class="gm ${g.kind}${isNext ? " next" : ""}">${isNext ? `<div class="ribbon" role="img" aria-label="המשחק הבא">NEXT GAME</div>` : ""}<div class="duo">${side(host)}<div class="core">${trip(g)}<div class="lg">${league}</div>` +
+    `<div class="dt">${d.getUTCDate()}.${d.getUTCMonth() + 1} · ${DAYS[d.getUTCDay()]}</div>${mid}</div>${side(guest)}</div>${action(g)}${isNext ? `<div class="count" id="count"></div>` : ""}</article>`;
+}
+function tick() {
+  const el = $("count"), g = GAMES[nextUp];
+  if (!el || !g) return;
+  const one = text => `<div class="cap">${text}</div>`;
+  let html;
+  if (started(g)) html = one("עכשיו משחקים");
+  else if (g.tentative || !g.time) html = one(daysLeft(g));       // no hour yet: nothing to count down to
+  else {
+    const s = Math.floor((tip(g) - now()) / 1000), p = n => String(n).padStart(2, "0");
+    html = `<div class="t">` + [[Math.floor(s / 86400), "ימים"], [p(Math.floor(s / 3600) % 24), "שעות"], [p(Math.floor(s / 60) % 60), "דקות"], [p(s % 60), "שניות"]]
+      .map(([n, l]) => `<span><b>${n}</b>${l}</span>`).join("") + `</div>`;
+  }
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+
+/* ---------- drawing and moving ---------- */
+let GAMES = [], nextUp = -1, home = 0, aim = null, moved = false, drawn = "";
+function draw() {
+  nextUp = GAMES.findIndex(g => !over(g));
+  const html = GAMES.map((g, i) => card(g, i === nextUp)).join("") || `<div class="msg">לוח המשחקים יתעדכן בקרוב</div>`;
+  if (html === drawn) return;
+  const at = moved ? centre() : -1;
+  drawn = html;
+  strip.style.scrollSnapType = "none";                  // or the browser re-snaps to a neighbour while the cards are replaced
+  strip.innerHTML = html; tick();
+  home = nextUp >= 0 ? nextUp : GAMES.length - 1;       // after the season: the last game
+  go(at >= 0 ? at : home, false);
+  requestAnimationFrame(() => strip.style.scrollSnapType = "");
+}
+const offset = c => { const s = strip.getBoundingClientRect(), r = c.getBoundingClientRect(); return (r.left + r.right - s.left - s.right) / 2; };
+const cards = () => [...strip.querySelectorAll(".gm")];
+function centre() {
+  let best = -1, min = Infinity;
+  cards().forEach((c, i) => { const o = Math.abs(offset(c)); if (o < min) { min = o; best = i; } });
+  return best;
+}
+const CALM = matchMedia("(prefers-reduced-motion: reduce)");
+function go(i, smooth = true) {
+  const c = cards()[i];
+  if (c) strip.scrollBy({ left: offset(c), behavior: smooth && !CALM.matches ? "smooth" : "instant" });
+  status();
+}
+function step(dir) {
+  moved = true;
+  const by = innerWidth > 640 ? 3 : 1;
+  aim = Math.max(0, Math.min(GAMES.length - 1, (aim ?? centre()) + dir * by));
+  go(aim);
+}
+function status() {
+  if (!GAMES.length) return;
+  const room = strip.scrollWidth - strip.clientWidth, x = Math.abs(strip.scrollLeft), c = cards()[nextUp];
+  $("prev").disabled = x < 3; $("next").disabled = x > room - 3;
+  $("back").classList.toggle("right", !!c && offset(c) > 0);
+  $("back").hidden = !c || Math.abs(offset(c)) < Math.max((strip.clientWidth - c.offsetWidth) / 2, c.offsetWidth * .9) + 3;      // until the next game leaves the screen (phone: the middle)
+  const mid = centre();
+  cards().forEach((c, k) => c.classList.toggle("on", k === mid));
+}
+const toNext = () => { aim = null; moved = false; go(home); };
+$("back").onclick = toNext;
+strip.addEventListener("click", e => {                   // phone: a tap on a peeking game brings it to the middle
+  const k = isPhone() ? cards().indexOf(e.target.closest(".gm")) : -1;
+  if (k >= 0 && k !== centre()) { e.preventDefault(); moved = true; aim = null; go(k); }
+});
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(1); } if (e.key === "ArrowRight") { e.preventDefault(); step(-1); } });
+let still;
+strip.addEventListener("scroll", () => { status(); clearTimeout(still); still = setTimeout(() => aim = null, 160); }, { passive: true });
+for (const t of ["touchmove", "wheel"]) strip.addEventListener(t, () => { moved = true; aim = null; }, { passive: true });
+let width = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; draw(); go(moved ? centre() : home, false); } });
+
+/* ---------- data ---------- */
+const letters = t => t.replace(/[^א-ת]/g, "");
+function addTickets(html) {                             // the banner's GAMES list, matched like in the calendar
+  const list = (html.match(/const GAMES\s*=\s*\[([\s\S]*?)\n\];/) || [])[1] || "";
+  for (const item of list.replace(/^\s*\/\/.*$/gm, "").split(/\{\s*(?=date\s*:)/)) {
+    const get = k => (item.match(new RegExp(k + '\\s*:\\s*"([^"]*)"')) || [])[1];
+    const url = get("ticketsUrl"), date = get("date"), team = get("opponent"), isHome = /home\s*:\s*true/.test(item);
+    if (!date || !team || !/^https:\/\//.test(url || "")) continue;
+    for (const g of GAMES)
+      if (Math.abs(g.date - Date.parse(date.slice(0, 10))) <= 10 * DAY && atHome(g) === isHome && letters(BANNER_NAMES[g.team] || g.team) === letters(team)) g.tickets = url;
+  }
+}
+async function load() {
+  const [data, banner] = await Promise.all([
+    fetch(GAMES_URL + "?v=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
+    fetch(BANNER_URL, { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => ""),
+  ]);
+  GAMES = Object.entries(data.months).flatMap(([k, list]) => list.map(g => ({ ...g, date: Date.parse(`${k}-${String(g.day).padStart(2, "0")}`) })))
+    .sort((a, b) => a.date - b.date);
+  addTickets(banner);
+  draw();
+}
+const fail = () => { if (!GAMES.length) strip.innerHTML = `<div class="msg">לוח המשחקים לא נטען. נסו לרענן</div>`; };
+load().catch(fail);
+setInterval(tick, 1000);
+setInterval(draw, 30000);                               // the clock: "tomorrow" becomes "today", the next game changes
+setInterval(() => load().catch(fail), 300000);          // new scores while the page stays open
+</script>
+</body>
+</html>
