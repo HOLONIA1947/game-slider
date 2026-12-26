@@ -39,7 +39,7 @@
   .strip { position: relative; flex: 1; min-height: 0; margin: 0 26px; padding: 9px 0 0; display: flex; align-items: flex-start; gap: 2px; overflow-x: auto; overflow-y: hidden;
            scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .strip::-webkit-scrollbar { display: none; }
-  .gm { --ink: #fff; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: calc(158 * var(--u)); padding: calc(14 * var(--u)) 3px calc(11 * var(--u));
+  .gm { --ink: #fff; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: calc(158 * var(--u)); padding: calc(18 * var(--u)) 3px calc(11 * var(--u));
         scroll-snap-align: center; color: var(--ink); text-align: center; display: flex; flex-direction: column; align-items: center; }
   .away { background: linear-gradient(160deg, #8a35bd, #52217f); }
   .home { background: linear-gradient(160deg, #f0e02a, #dcb921); --ink: #581468; --soft: rgba(88,20,104,.14); }
@@ -73,7 +73,7 @@
   /* ---------- the next game ---------- */
   /* see-through strip near its top edge, from the outer edge of one logo to the outer edge of the other:
      half the logo row + the 92 middle column (see .duo: --row is its width) */
-  .ribbon { --row: min(100% - 6px, 210 * var(--u)); position: absolute; top: 2px; left: 50%; width: calc(92 * var(--u) + var(--row) / 2); transform: translateX(-50%); height: calc(13 * var(--u)); direction: ltr; white-space: nowrap; background: var(--soft);
+  .ribbon { --row: min(100% - 6px, 210 * var(--u)); position: absolute; top: calc(5 * var(--u)); left: 50%; width: calc(92 * var(--u) + var(--row) / 2); transform: translateX(-50%); height: calc(13 * var(--u)); direction: ltr; white-space: nowrap; background: var(--soft);
             font: 600 calc(9 * var(--u))/calc(13 * var(--u)) 'Heebo', sans-serif; letter-spacing: calc(4 * var(--u)); word-spacing: calc(2 * var(--u)); text-indent: calc(4 * var(--u)); }
   .next.bcl .trip { transform: scale(.7); transform-origin: 50% 88%; }      /* keeps the plane clear of the strip */
   /* a countdown right under the card, as wide as the card and in its colour */
@@ -102,7 +102,7 @@
     .step { display: none; }
     .strip { margin: 0; padding-top: 8px; gap: 4px; }
     .strip::before, .strip::after { content: ""; flex: 0 0 26px; }                 /* lets the first and last game reach the middle */
-    .gm { flex-basis: calc(100% - 60px); min-width: 0; height: 166px; padding: 17px 4px 12px; opacity: .5; transition: opacity .2s; }
+    .gm { flex-basis: calc(100% - 60px); min-width: 0; height: 166px; padding: 21px 4px 12px; opacity: .5; transition: opacity .2s; }
     .gm.on { opacity: 1; }
     .duo { max-width: 260px; }
     .ribbon { --row: min(100% - 8px, 260px); }
