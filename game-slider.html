@@ -71,8 +71,9 @@
   .msg { margin: auto; font-size: 15px; color: #581468; }
 
   /* ---------- the next game ---------- */
-  /* see-through strip along its top edge, with a hairline of the card showing all around it */
-  .ribbon { position: absolute; inset: 2px 2px auto; height: calc(13 * var(--u)); direction: ltr; white-space: nowrap; background: var(--soft);
+  /* see-through strip near its top edge, from the outer edge of one logo to the outer edge of the other:
+     half the logo row + the 92 middle column (see .duo: --row is its width) */
+  .ribbon { --row: min(100% - 6px, 210 * var(--u)); position: absolute; top: 2px; left: 50%; width: calc(92 * var(--u) + var(--row) / 2); transform: translateX(-50%); height: calc(13 * var(--u)); direction: ltr; white-space: nowrap; background: var(--soft);
             font: 600 calc(9 * var(--u))/calc(13 * var(--u)) 'Heebo', sans-serif; letter-spacing: calc(4 * var(--u)); word-spacing: calc(2 * var(--u)); text-indent: calc(4 * var(--u)); }
   .next.bcl .trip { transform: scale(.7); transform-origin: 50% 88%; }      /* keeps the plane clear of the strip */
   /* a countdown right under the card, as wide as the card and in its colour */
@@ -104,6 +105,7 @@
     .gm { flex-basis: calc(100% - 60px); min-width: 0; height: 166px; padding: 17px 4px 12px; opacity: .5; transition: opacity .2s; }
     .gm.on { opacity: 1; }
     .duo { max-width: 260px; }
+    .ribbon { --row: min(100% - 8px, 260px); }
     .back { top: auto; bottom: 15px; padding: 7px 18px 8px; font-size: 14px; line-height: 19px; }
   }
 </style>
