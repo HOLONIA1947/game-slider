@@ -26,7 +26,7 @@
   .ball { position: relative; width: 18px; height: 18px; border-radius: 50%; background: rgba(88,20,104,.13); transition: background .2s; }
   .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #7d5594; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) { .step:hover { background: rgba(88,20,104,.13); } .step:hover .ball { background: rgba(88,20,104,.22); } }
-  .step:focus-visible, .back:focus-visible, .pill:focus-visible { outline: 2px solid #581468; outline-offset: 2px; }
+  .step:focus-visible, .back:focus-visible, .pill:focus-visible, .logo:focus-visible { outline: 2px solid #581468; outline-offset: 2px; }
   .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
   /* takes the countdown's place while the next game is out of view; its arrow points to where that game is */
   .back { position: absolute; left: 50%; top: calc(11px + calc(168 * var(--u))); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); cursor: pointer;
@@ -60,19 +60,21 @@
   .won:first-child::before { left: calc(100% + 2px); border-left: 5px solid currentColor; }
   .won:last-child::before { right: calc(100% + 2px); border-right: 5px solid currentColor; }
   .side { min-width: 0; display: flex; flex-direction: column; align-items: center; }
-  .side img, .side .nologo { width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin-top: calc(10 * var(--u)); object-fit: contain; }
-  .side .big { transform: scale(1.17); }               /* logo file with a wide empty margin */
+  .logo { display: block; flex: none; width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin-top: calc(10 * var(--u)); }
+  .logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .logo .big { transform: scale(1.17); }               /* logo file with a wide empty margin */
   .nm { font-size: calc(11 * var(--u)); line-height: calc(12.5 * var(--u)); margin-top: calc(5 * var(--u)); font-weight: 500; white-space: nowrap; }     /* two lines: הפועל / חולון */
   .pill { position: relative; flex: none; min-width: calc(124 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u)); background: var(--soft); color: inherit;
           font-size: calc(13.5 * var(--u)); line-height: calc(15 * var(--u)); font-weight: 500; text-decoration: none; white-space: nowrap; }
   a.pill::after { content: ""; position: absolute; inset: -8px; }
   .tix { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }   /* outline only: white on purple, purple on yellow */
-  /* whatever can be clicked answers the mouse: buttons fill in */
-  a.pill, .back { transition: background .2s, color .2s; }
+  /* whatever can be clicked answers the mouse: buttons fill in, logos grow a little */
+  a.pill, .back, .logo { transition: background .2s, color .2s, transform .2s; }
   span.pill { cursor: default; }
   @media (hover: hover) {
     a.pill:hover { background: var(--ink); color: var(--on); }
     .back:hover { background: #581468; color: #fff; }
+    a.logo:hover { transform: scale(1.1); }
   }
   .msg { margin: auto; font-size: 15px; color: #581468; }
 
@@ -150,6 +152,18 @@ const TEAMS = {
   "juventus-utena":    ["יובנטוס אוטנה",   "ff046b_abd72b252eed4be9b40c7713e4b3db43~mv2.png", "ליטא"],
 };
 const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"];
+// a click on a logo: the team's page on the site of that game's league. The Winner League numbers belong to season 2026-27
+const LEAGUE_PAGE = {
+  "holon": 2115, "maccabi-tel-aviv": 2111, "hapoel-tel-aviv": 2112, "maccabi-ramat-gan": 2113, "hapoel-jerusalem": 2114, "kiryat-ata": 2116,
+  "hapoel-haemek": 2117, "ness-ziona": 2118, "hapoel-beer-sheva": 2119, "bnei-herzliya": 2120, "galil-elyon": 2121, "rishon-lezion": 2122,
+  "maccabi-ashdod": 2123, "hapoel-eilat": 2124,
+};
+const BCL_PAGE = {
+  "holon": "hapoel-maoz-daniel-holon", "cholet": "cholet-basket", "spartak-subotica": "spartak-office-shoes", "rasta-vechta": "rasta-vechta",
+  "reggio-emilia": "pallacanestro-reggiana", "juventus-utena": "bc-juventus-utena",
+};
+const teamPage = (team, kind) => kind === "bcl" ? BCL_PAGE[team] && "https://www.championsleague.basketball/en/teams/" + BCL_PAGE[team]
+  : LEAGUE_PAGE[team] && "https://basket.co.il/team.asp?TeamId=" + LEAGUE_PAGE[team];
 const BANNER_NAMES = {                          // team names as the banner writes them
   "maccabi-tel-aviv": "מכבי תל אביב", "hapoel-tel-aviv": "הפועל תל אביב", "hapoel-jerusalem": "הפועל ירושלים",
   "hapoel-beer-sheva": "הפועל באר שבע", "maccabi-ramat-gan": "מכבי רמת גן", "ness-ziona": "עירוני נס ציונה",
@@ -207,7 +221,10 @@ function trip(g) {
 }
 function card(g, isNext) {
   const d = new Date(g.date), [h, v] = g.score || [], [host, guest] = atHome(g) ? [HOLON, rival(g)] : [rival(g), HOLON];
-  const side = t => `<div class="side">${t[1] ? `<img${t === TEAMS["hapoel-tel-aviv"] ? ' class="big"' : ""} src="${W + t[1]}" alt="">` : `<span class="nologo"></span>`}<span class="nm">${twoLines(t)}</span></div>`;
+  const side = t => {
+    const url = teamPage(t === HOLON ? "holon" : g.team, g.kind), img = t[1] ? `<img${t === TEAMS["hapoel-tel-aviv"] ? ' class="big"' : ""} src="${W + t[1]}" alt="">` : "";
+    return `<div class="side">${url && img ? `<a class="logo" href="${url}" target="_blank" rel="noopener" aria-label="לעמוד הקבוצה: ${esc(t[0])}">${img}</a>` : `<span class="logo">${img}</span>`}<span class="nm">${twoLines(t)}</span></div>`;
+  };
   const mid = g.score ? `<div class="res"><span class="${h < v ? "lose" : "won"}">${h}</span>-<span class="${v < h ? "lose" : "won"}">${v}</span></div>`
     : g.tentative || !g.time ? `<div class="res tbd">(לא סופי)</div>` : `<div class="res">${g.time}</div>`;
   const league = (g.kind === "bcl" ? "ליגת האלופות" : g.kind === "cup" ? "גביע" : "ליגת ווינר") +
