@@ -152,14 +152,14 @@ const TEAMS = {
   "juventus-utena":    ["יובנטוס אוטנה",   "ff046b_abd72b252eed4be9b40c7713e4b3db43~mv2.png", "ליטא"],
 };
 const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"];
-// a click on a logo: the team's page on the site of that game's league. The Winner League numbers belong to season 2026-27
+// a click on a logo: the team's page on the site of that game's league. Holon: always the Winner League page. The Winner League numbers belong to season 2026-27
 const LEAGUE_PAGE = {
   "holon": 2115, "maccabi-tel-aviv": 2111, "hapoel-tel-aviv": 2112, "maccabi-ramat-gan": 2113, "hapoel-jerusalem": 2114, "kiryat-ata": 2116,
   "hapoel-haemek": 2117, "ness-ziona": 2118, "hapoel-beer-sheva": 2119, "bnei-herzliya": 2120, "galil-elyon": 2121, "rishon-lezion": 2122,
   "maccabi-ashdod": 2123, "hapoel-eilat": 2124,
 };
 const BCL_PAGE = {
-  "holon": "hapoel-maoz-daniel-holon", "cholet": "cholet-basket", "spartak-subotica": "spartak-office-shoes", "rasta-vechta": "rasta-vechta",
+  "cholet": "cholet-basket", "spartak-subotica": "spartak-office-shoes", "rasta-vechta": "rasta-vechta",
   "reggio-emilia": "pallacanestro-reggiana", "juventus-utena": "bc-juventus-utena",
 };
 const teamPage = (team, kind) => kind === "bcl" ? BCL_PAGE[team] && "https://www.championsleague.basketball/en/teams/" + BCL_PAGE[team]
@@ -222,7 +222,7 @@ function trip(g) {
 function card(g, isNext) {
   const d = new Date(g.date), [h, v] = g.score || [], [host, guest] = atHome(g) ? [HOLON, rival(g)] : [rival(g), HOLON];
   const side = t => {
-    const url = teamPage(t === HOLON ? "holon" : g.team, g.kind), img = t[1] ? `<img${t === TEAMS["hapoel-tel-aviv"] ? ' class="big"' : ""} src="${W + t[1]}" alt="">` : "";
+    const url = t === HOLON ? teamPage("holon", "home") : teamPage(g.team, g.kind), img = t[1] ? `<img${t === TEAMS["hapoel-tel-aviv"] ? ' class="big"' : ""} src="${W + t[1]}" alt="">` : "";
     return `<div class="side">${url && img ? `<a class="logo" href="${url}" target="_blank" rel="noopener" aria-label="לעמוד הקבוצה: ${esc(t[0])}">${img}</a>` : `<span class="logo">${img}</span>`}<span class="nm">${twoLines(t)}</span></div>`;
   };
   const mid = g.score ? `<div class="res"><span class="${h < v ? "lose" : "won"}">${h}</span>-<span class="${v < h ? "lose" : "won"}">${v}</span></div>`
