@@ -39,12 +39,12 @@
   .strip { position: relative; flex: 1; min-height: 0; margin: 0 26px; padding: 9px 0 0; display: flex; align-items: flex-start; gap: 2px; overflow-x: auto; overflow-y: hidden;
            scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .strip::-webkit-scrollbar { display: none; }
-  .gm { --ink: #fff; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: calc(158 * var(--u)); padding: calc(18 * var(--u)) 3px calc(11 * var(--u));
+  .gm { --ink: #fff; --on: #581468; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: calc(158 * var(--u)); padding: calc(18 * var(--u)) 3px calc(11 * var(--u));
         scroll-snap-align: center; color: var(--ink); text-align: center; display: flex; flex-direction: column; align-items: center; }
   .away { background: linear-gradient(160deg, #8a35bd, #52217f); }
-  .home { background: linear-gradient(160deg, #f0e02a, #dcb921); --ink: #581468; --soft: rgba(88,20,104,.14); }
-  .bcl  { background: linear-gradient(160deg, #2f9da0, #056673); }
-  .cup  { background: linear-gradient(160deg, #fff, #e4dcec); --ink: #581468; --soft: rgba(88,20,104,.12); }
+  .home { background: linear-gradient(160deg, #f0e02a, #dcb921); --ink: #581468; --on: #fff; --soft: rgba(88,20,104,.14); }
+  .bcl  { background: linear-gradient(160deg, #2f9da0, #056673); --on: #056673; }
+  .cup  { background: linear-gradient(160deg, #fff, #e4dcec); --ink: #581468; --on: #fff; --soft: rgba(88,20,104,.12); }
   /* league, date and hour are one tight centred stack between the two logos */
   .duo { width: 100%; max-width: calc(210 * var(--u)); flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) calc(92 * var(--u)) minmax(0, 1fr); align-items: start; }
   .core { white-space: nowrap; }
@@ -66,8 +66,14 @@
   .pill { position: relative; flex: none; min-width: calc(124 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u)); background: var(--soft); color: inherit;
           font-size: calc(13.5 * var(--u)); line-height: calc(15 * var(--u)); font-weight: 500; text-decoration: none; white-space: nowrap; }
   a.pill::after { content: ""; position: absolute; inset: -8px; }
-  .tix { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); transition: background .2s, color .2s; }   /* outline only: white on purple, purple on yellow */
-  @media (hover: hover) { .tix:hover { background: var(--ink); color: #581468; } .home .tix:hover, .cup .tix:hover { color: #fff; } }   /* fills in */
+  .tix { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }   /* outline only: white on purple, purple on yellow */
+  /* whatever can be clicked answers the mouse: buttons fill in */
+  a.pill, .back { transition: background .2s, color .2s; }
+  span.pill { cursor: default; }
+  @media (hover: hover) {
+    a.pill:hover { background: var(--ink); color: var(--on); }
+    .back:hover { background: #581468; color: #fff; }
+  }
   .msg { margin: auto; font-size: 15px; color: #581468; }
 
   /* ---------- the next game ---------- */
