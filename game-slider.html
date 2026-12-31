@@ -196,6 +196,7 @@ const link = (cls, url, text) => `<a class="pill ${cls}" href="${esc(url)}" targ
 function action(g) {
   if (g.score) return g.recap ? link("", g.recap, "לסיכום המשחק") : "";
   if (started(g)) return `<span class="pill">${over(g) ? "התוצאה תתעדכן" : "המשחק התחיל"}</span>`;
+  if (g.soldOut) return `<span class="pill">אזלו הכרטיסים</span>`;
   if (g.tickets) return link("tix", g.tickets, "לכרטיסים");
   if (g.kind === "bcl") return g.country ? `<span class="pill">ב${esc(g.country)}</span>` : "";
   return `<span class="pill">בקרוב</span>`;
@@ -320,10 +321,10 @@ function addTickets(html) {                             // the banner's GAMES li
   const list = (html.match(/const GAMES\s*=\s*\[([\s\S]*?)\n\];/) || [])[1] || "";
   for (const item of list.replace(/^\s*\/\/.*$/gm, "").split(/\{\s*(?=date\s*:)/)) {
     const get = k => (item.match(new RegExp(k + '\\s*:\\s*"([^"]*)"')) || [])[1];
-    const url = get("ticketsUrl"), date = get("date"), team = get("opponent"), isHome = /home\s*:\s*true/.test(item);
-    if (!date || !team || !/^https:\/\//.test(url || "")) continue;
+    const url = get("ticketsUrl"), date = get("date"), team = get("opponent"), isHome = /home\s*:\s*true/.test(item), soldOut = /soldOut\s*:\s*true/.test(item);
+    if (!date || !team || !(soldOut || /^https:\/\//.test(url || ""))) continue;
     for (const g of GAMES)
-      if (Math.abs(g.date - Date.parse(date.slice(0, 10))) <= 10 * DAY && atHome(g) === isHome && letters(BANNER_NAMES[g.team] || g.team) === letters(team)) g.tickets = url;
+      if (Math.abs(g.date - Date.parse(date.slice(0, 10))) <= 10 * DAY && atHome(g) === isHome && letters(BANNER_NAMES[g.team] || g.team) === letters(team)) soldOut ? g.soldOut = true : g.tickets = url;
   }
 }
 async function load() {
