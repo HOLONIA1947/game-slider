@@ -13,14 +13,14 @@
   /* the page fills its frame exactly; only the strip moves, sideways */
   /* --u is the size of one design pixel of a card (drawn 202 wide, 171 high): it grows with the card's width,
      but never more than the frame's height allows, so the countdown is never cut. A higher Wix frame = larger content */
-  :root { --u: min((100vw - 94px) / 1010, (100vh - 48px) / 221); }
+  :root { --head: calc(32 * var(--u)); --u: min((100vw - 94px) / 1010, (100vh - 48px) / 253); }
   html, body { height: 100%; overflow: hidden; background: transparent; }
   body { font-family: 'Heebo', sans-serif; color: #fff; }
   .block { height: 100%; padding: 17px; background: #fff; }
   .in { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
 
   /* ---------- a narrow strip with a small arrow on each side of the games ---------- */
-  .step { position: absolute; z-index: 1; top: 9px; width: 24px; height: calc(171 * var(--u)); display: flex; align-items: center; justify-content: center;
+  .step { position: absolute; z-index: 1; top: calc(9px + var(--head)); width: 24px; height: calc(171 * var(--u)); display: flex; align-items: center; justify-content: center;
           padding: 0; border: 0; background: rgba(88,20,104,.07); cursor: pointer; transition: background .2s; }
   #prev { right: 0; } #next { left: 0; }
   .ball { position: relative; width: 18px; height: 18px; border-radius: 50%; background: rgba(88,20,104,.13); transition: background .2s; }
@@ -29,14 +29,24 @@
   .step:focus-visible, .back:focus-visible, .pill:focus-visible, .logo:focus-visible { outline: 2px solid #581468; outline-offset: 2px; }
   .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
   /* takes the countdown's place while the next game is out of view; its arrow points to where that game is */
-  .back { position: absolute; left: 50%; top: calc(11px + calc(181 * var(--u))); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); cursor: pointer;
+  .back { position: absolute; left: 50%; top: calc(11px + 181 * var(--u) + var(--head)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); cursor: pointer;
           font: 500 calc(13 * var(--u))/calc(18 * var(--u)) 'Heebo', sans-serif; color: #581468; background: #fff; border: 1px solid rgba(88,20,104,.45); }
   .back[hidden] { display: none; }
   .back svg { width: 13px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .back.right { flex-direction: row-reverse; } .back.right svg { transform: scaleX(-1); }
 
+  /* ---------- which league to show: three buttons above the middle card, together as wide as it ---------- */
+  .tabs { position: absolute; z-index: 2; top: 9px; left: 50%; transform: translateX(-50%); width: calc((100% - 60px) / 5); min-width: 168px; height: calc(25 * var(--u)); display: flex; gap: 2px; }
+  .tab { position: relative; flex: 1 1 auto; padding: 0 calc(4 * var(--u)); border: 1px solid rgba(88,20,104,.45); background: #fff; color: #581468; cursor: pointer; white-space: nowrap;
+         font: 500 calc(11.5 * var(--u))/1 'Heebo', sans-serif; transition: background .2s, color .2s; }
+  .tab[aria-pressed=true] { background: #581468; border-color: #581468; color: #fff; cursor: default; }
+  .tab:focus-visible { outline: 2px solid #581468; outline-offset: 2px; }
+  @media (hover: hover) { .tab:hover { background: #581468; color: #fff; } }
+  .strip, .back { transition: opacity .22s; }
+  .in.swap .strip, .in.swap .back { opacity: 0; }
+
   /* ---------- the games: equal cards, square corners, aligned to the top ---------- */
-  .strip { position: relative; flex: 1; min-height: 0; margin: 0 26px; padding: 9px 0 0; display: flex; align-items: flex-start; gap: 2px; overflow-x: auto; overflow-y: hidden;
+  .strip { position: relative; flex: 1; min-height: 0; margin: 0 26px; padding: calc(9px + var(--head)) 0 0; display: flex; align-items: flex-start; gap: 2px; overflow-x: auto; overflow-y: hidden;
            scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .strip::-webkit-scrollbar { display: none; }
   .gm { --ink: #fff; --on: #581468; --soft: rgba(255,255,255,.2); position: relative; flex: 0 0 calc((100% - 8px) / 5); min-width: 168px; height: calc(171 * var(--u)); padding: calc(31 * var(--u)) 3px calc(11 * var(--u));
@@ -96,33 +106,41 @@
 
   /* ---------- a full-width Wix strip: edge to edge, no white frame, seven games (nine on a huge screen) ---------- */
   @media (min-width: 1260px) {
-    :root { --u: min((100vw - 64px) / 1414, (100vh - 14px) / 221); }
+    :root { --u: min((100vw - 64px) / 1414, (100vh - 14px) / 253); }
     .block { padding: 0; }
-    .gm { flex-basis: calc((100% - 12px) / 7); }
+    .gm { flex-basis: calc((100% - 12px) / 7); } .tabs { width: calc((100% - 64px) / 7); }
   }
   @media (min-width: 2200px) {
-    :root { --u: min((100vw - 68px) / 1818, (100vh - 14px) / 221); }
-    .gm { flex-basis: calc((100% - 16px) / 9); }
+    :root { --u: min((100vw - 68px) / 1818, (100vh - 14px) / 253); }
+    .gm { flex-basis: calc((100% - 16px) / 9); } .tabs { width: calc((100% - 68px) / 9); }
   }
 
   /* ---------- phone (a Wix phone frame is only 280px wide): the same card, larger; swiped by finger, with the games before and after peeking in ---------- */
   @media (max-width: 640px) {
-    :root { --u: 1px; }
+    :root { --u: 1px; --head: 36px; }
     .block { padding: 9px 9px 4px; }
     .step { display: none; }
-    .strip { margin: 0; padding-top: 8px; gap: 4px; }
+    .tabs { top: 0; width: 100%; height: 34px; } .tab { font-size: 13.5px; }
+    .strip { margin: 0; padding-top: calc(4px + var(--head)); gap: 4px; }
     .strip::before, .strip::after { content: ""; flex: 0 0 26px; }                 /* lets the first and last game reach the middle */
     .gm { flex-basis: calc(100% - 60px); min-width: 0; height: 179px; padding: 34px 4px 12px; opacity: .5; transition: opacity .2s; }
     .gm.on { opacity: 1; }
     .duo { max-width: 260px; }
     .back { top: auto; bottom: 9px; padding: 7px 18px 8px; font-size: 14px; line-height: 19px; }
   }
+  /* a phone frame too low for the league buttons (needs 284): the slider without them, rather than a cut countdown */
+  @media (max-width: 640px) and (max-height: 283px) { :root { --head: 4px; } .tabs { display: none; } }
 </style>
 </head>
 <body>
 <div class="block"><div class="in">
   <button class="step" id="prev" type="button" aria-label="למשחקים קודמים"><span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 13l7 7-7 7"/><path d="M12 20h11"/></svg></span></button>
   <button class="step" id="next" type="button" aria-label="למשחקים הבאים"><span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M23 13l-7 7 7 7"/><path d="M28 20H17"/></svg></span></button>
+  <div class="tabs" id="tabs" role="group" aria-label="סינון לפי ליגה">
+    <button class="tab" type="button" data-kind="home away" aria-pressed="false">ליגת ווינר</button>
+    <button class="tab" type="button" data-kind="bcl" aria-pressed="false">ליגת האלופות</button>
+    <button class="tab" type="button" data-kind="" aria-pressed="true">הכל</button>
+  </div>
   <div class="strip" id="strip"></div>
   <button class="back" id="back" type="button" hidden>למשחק הבא<svg viewBox="0 0 13 9" aria-hidden="true"><path d="M12.2 4.5H1M4.4 1 .9 4.5 4.4 8"/></svg></button>
 </div></div>
@@ -250,7 +268,7 @@ function tick() {
 }
 
 /* ---------- drawing and moving ---------- */
-let GAMES = [], nextUp = -1, home = 0, aim = null, moved = false, drawn = "";
+let ALL = [], only = "", GAMES = [], nextUp = -1, home = 0, aim = null, moved = false, drawn = "";
 let rest = -1;                                          // the game in the middle, or on its way there
 function draw() {
   nextUp = GAMES.findIndex(g => !over(g));
@@ -333,11 +351,27 @@ async function load() {
     fetch(GAMES_URL + "?v=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
     fetch(BANNER_URL, { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => ""),
   ]);
-  GAMES = Object.entries(data.months).flatMap(([k, list]) => list.map(g => ({ ...g, date: Date.parse(`${k}-${String(g.day).padStart(2, "0")}`) })))
+  ALL = GAMES = Object.entries(data.months).flatMap(([k, list]) => list.map(g => ({ ...g, date: Date.parse(`${k}-${String(g.day).padStart(2, "0")}`) })))
     .sort((a, b) => a.date - b.date);
   addTickets(banner);
+  GAMES = shown();
   draw();
 }
+/* ---------- the league buttons: the games fade out, the chosen league fades in with its own next game in the middle ---------- */
+const shown = () => only ? ALL.filter(g => only.split(" ").includes(g.kind)) : ALL;
+let fading;
+$("tabs").onclick = e => {
+  const b = e.target.closest(".tab");
+  if (!b || !ALL.length || (only && b.dataset.kind === only)) return;
+  only = b.dataset.kind;
+  $("tabs").querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", t === b));
+  strip.parentNode.classList.add("swap");
+  clearTimeout(fading);
+  fading = setTimeout(() => {
+    GAMES = shown(); aim = null; moved = false; drawn = "";
+    draw(); strip.parentNode.classList.remove("swap");
+  }, CALM.matches ? 0 : 220);
+};
 const fail = () => { if (!GAMES.length) strip.innerHTML = `<div class="msg">לוח המשחקים לא נטען. נסו לרענן</div>`; };
 load().catch(fail);
 setInterval(tick, 1000);
