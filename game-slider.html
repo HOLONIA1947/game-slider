@@ -79,12 +79,13 @@
   .msg { margin: auto; font-size: 15px; color: #581468; }
 
   /* ---------- the next game ---------- */
-  /* title near its top edge, with a dividing line exactly as wide as its letters (no filled box: it looked like a button).
-     The last letter's spacing (8) is left out of the line and of the centring; 1.2 and .3 are the letters' own side margins */
-  .ribbon { position: absolute; top: calc(5 * var(--u)); left: calc(50% + 3.6 * var(--u)); width: max-content; transform: translateX(-50%); height: calc(26 * var(--u)); direction: ltr; white-space: nowrap;
-            font: 600 calc(18 * var(--u))/calc(24 * var(--u)) 'Heebo', sans-serif; letter-spacing: calc(8 * var(--u)); word-spacing: calc(4 * var(--u)); }
-  .ribbon::after { content: ""; position: absolute; bottom: 0; left: calc(1.2 * var(--u)); right: calc(8.3 * var(--u)); height: max(1px, calc(1.2 * var(--u))); background: currentColor; }
-  .next.bcl .trip { transform: scale(.7); transform-origin: 50% 88%; }      /* keeps the plane clear of the strip */
+  /* a title near the card's top edge: "המשחק הבא" on the next game, "הסתיים" on every finished one. The line under it is exactly
+     as wide as its letters (no filled box: it looked like a button). The spare letter spacing (3) is on the right, so the line
+     and the centring leave it out; the rest of 4 and .7 is the letters' own side margin */
+  .ribbon { position: absolute; top: calc(5 * var(--u)); left: calc(50% + 1.5 * var(--u)); width: max-content; transform: translateX(-50%); height: calc(26 * var(--u)); white-space: nowrap;
+            font: 600 calc(18 * var(--u))/calc(24 * var(--u)) 'Heebo', sans-serif; letter-spacing: calc(3 * var(--u)); }
+  .ribbon::after { content: ""; position: absolute; bottom: 0; left: calc(.7 * var(--u)); right: calc(4 * var(--u)); height: max(1px, calc(1.2 * var(--u))); background: currentColor; }
+  .bcl .ribbon ~ .duo .trip { transform: scale(.7); transform-origin: 50% 88%; }      /* keeps the plane clear of the strip */
   /* a countdown right under the card, as wide as the card and in its colour */
   .count { position: absolute; top: calc(100% + 2px); left: 0; right: 0; height: calc(50 * var(--u)); display: flex; align-items: center; justify-content: center;
            background: inherit; color: inherit; }
@@ -230,7 +231,7 @@ function card(g, isNext) {
     : g.tentative || !g.time ? `<div class="res tbd">(לא סופי)</div>` : `<div class="res">${g.time}</div>`;
   const league = (g.kind === "bcl" ? "ליגת האלופות" : g.kind === "cup" ? "גביע" : "ליגת ווינר") +
     (g.kind === "cup" && g.home === undefined ? "" : atHome(g) ? " · בית" : " · חוץ");
-  return `<article class="gm ${g.kind}${isNext ? " next" : ""}">${isNext ? `<div class="ribbon" role="img" aria-label="המשחק הבא">NEXT GAME</div>` : ""}<div class="duo">${side(host)}<div class="core">${trip(g)}<div class="lg">${league}</div>` +
+  return `<article class="gm ${g.kind}${isNext ? " next" : ""}">${isNext || over(g) ? `<div class="ribbon">${isNext ? "המשחק הבא" : "הסתיים"}</div>` : ""}<div class="duo">${side(host)}<div class="core">${trip(g)}<div class="lg">${league}</div>` +
     `<div class="dt">${d.getUTCDate()}.${d.getUTCMonth() + 1} · ${DAYS[d.getUTCDay()]}</div>${mid}</div>${side(guest)}</div>${action(g)}${isNext ? `<div class="count" id="count"></div>` : ""}</article>`;
 }
 function tick() {
